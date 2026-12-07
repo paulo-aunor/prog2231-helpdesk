@@ -1,0 +1,48 @@
+@model List<Ticket>
+@{
+    ViewData["Title"] = "Archived tickets";
+}
+
+<h1 class="h3">Archived tickets</h1>
+<p class="text-muted">
+    These rows are still in the database. Every other query hides them, because
+    <code>Ticket</code> carries a global query filter on <code>IsArchived</code>. This page is the
+    one place that calls <code>IgnoreQueryFilters()</code>.
+</p>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Nothing archived yet.</div>
+}
+else
+{
+    <table class="table table-sm align-middle">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Tags</th>
+                <th>Created</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var ticket in Model)
+        {
+            <tr class="text-muted">
+                <td>@ticket.Id</td>
+                <td>@ticket.Title</td>
+                <td>@(ticket.Category?.Name ?? "-")</td>
+                <td>@ticket.Priority</td>
+                <td>@ticket.Status</td>
+                <td>@ticket.TicketTags.Count</td>
+                <td>@ticket.CreatedDate.ToString("yyyy-MM-dd")</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+
+<a class="btn btn-outline-secondary" asp-action="Index">Back to tickets</a>

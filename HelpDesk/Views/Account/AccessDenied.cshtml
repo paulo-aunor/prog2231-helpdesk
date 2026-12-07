@@ -1,0 +1,10 @@
+@{
+    ViewData["Title"] = "Access denied";
+}
+
+<h1 class="h3">Access denied</h1>
+<div class="alert alert-warning">
+    That action is restricted to the <strong>Agent</strong> role. You are signed in as
+    <strong>@(User.Identity?.Name ?? "a guest")</strong>, which does not have it.
+</div>
+<a class="btn btn-outline-secondary" asp-controller="Tickets" asp-action="Index">Back to tickets</a>

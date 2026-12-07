@@ -1,8 +1,41 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="p-4 bg-light rounded mb-4">
+    <h1 class="h2">HelpDesk</h1>
+    <p class="lead mb-0">
+        An ASP.NET Core MVC and Web API ticketing app on EF Core and SQLite.
+    </p>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5">Pages</h2>
+                <p class="mb-2">Browse tickets, open one, create a new one, or look at what has been archived.</p>
+                <a class="btn btn-primary btn-sm" asp-controller="Tickets" asp-action="Index">Go to tickets</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5">API</h2>
+                <p class="mb-2">The same data over JSON at <code>/api/tickets</code>, testable in Swagger.</p>
+                <a class="btn btn-outline-primary btn-sm" href="/swagger" target="_blank">Open Swagger</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5">Roles</h2>
+                <p class="mb-0">
+                    Customers create tickets and comment. Agents also change status, resolve and archive.
+                </p>
+            </div>
+        </div>
+    </div>
 </div>

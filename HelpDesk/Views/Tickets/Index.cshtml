@@ -1,0 +1,62 @@
+@model List<Ticket>
+@{
+    ViewData["Title"] = "Tickets";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Tickets</h1>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <a class="btn btn-primary" asp-action="Create">New ticket</a>
+    }
+</div>
+
+<p class="text-muted">
+    Active tickets only. Archived tickets are hidden by the global query filter and live on the
+    <a asp-action="Archived">archived page</a>.
+</p>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No active tickets.</div>
+}
+else
+{
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Tags</th>
+                <th>Created</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var ticket in Model)
+        {
+            <tr>
+                <td>@ticket.Id</td>
+                <td>@ticket.Title</td>
+                <td>@(ticket.Category?.Name ?? "-")</td>
+                <td>
+                    <span class="badge @(ticket.Priority switch
+                    {
+                        Priority.Urgent => "text-bg-danger",
+                        Priority.High => "text-bg-warning",
+                        Priority.Medium => "text-bg-info",
+                        _ => "text-bg-light"
+                    })">@ticket.Priority</span>
+                </td>
+                <td>@ticket.Status</td>
+                <td>@ticket.TicketTags.Count</td>
+                <td>@ticket.CreatedDate.ToString("yyyy-MM-dd")</td>
+                <td><a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@ticket.Id">Open</a></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}

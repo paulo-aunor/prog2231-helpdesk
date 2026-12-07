@@ -1,0 +1,128 @@
+@model TicketDetailsViewModel
+@{
+    var ticket = Model.Ticket;
+    ViewData["Title"] = $"Ticket #{ticket.Id}";
+    var isAgent = User.IsInRole(IdentitySeeder.AgentRole);
+}
+
+<div class="d-flex justify-content-between align-items-start">
+    <div>
+        <h1 class="h3 mb-1">#@ticket.Id &mdash; @ticket.Title</h1>
+        <p class="text-muted mb-2">
+            @(ticket.Category?.Name ?? "no category")
+            &middot; @ticket.Priority priority
+            &middot; @ticket.Status
+            &middot; created @ticket.CreatedDate.ToString("yyyy-MM-dd HH:mm") UTC
+        </p>
+    </div>
+    <a class="btn btn-outline-secondary" asp-action="Index">Back</a>
+</div>
+
+<div class="mb-3">
+    @if (ticket.TicketTags.Any())
+    {
+        @foreach (var link in ticket.TicketTags)
+        {
+            <span class="badge text-bg-light border me-1">@(link.Tag?.Name ?? $"tag {link.TagId}")</span>
+        }
+    }
+    else
+    {
+        <span class="text-muted">No tags.</span>
+    }
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h2 class="h6 text-uppercase text-muted">Description</h2>
+        <p class="mb-0" style="white-space: pre-wrap;">@ticket.Description</p>
+    </div>
+</div>
+
+@if (ticket.Resolution is not null)
+{
+    <div class="card border-success mb-4">
+        <div class="card-body">
+            <h2 class="h6 text-uppercase text-success">Resolution</h2>
+            <p class="mb-1" style="white-space: pre-wrap;">@ticket.Resolution.ResolutionNotes</p>
+            <small class="text-muted">
+                @ticket.Resolution.ResolvedBy
+                on @ticket.Resolution.ResolvedDate.ToString("yyyy-MM-dd HH:mm") UTC
+            </small>
+        </div>
+    </div>
+}
+else
+{
+    <p class="text-muted">Not resolved yet.</p>
+}
+
+@if (isAgent)
+{
+    <div class="card border-primary mb-4">
+        <div class="card-header bg-primary-subtle">Agent actions</div>
+        <div class="card-body">
+            <form asp-action="ChangeStatus" asp-route-id="@ticket.Id" method="post" class="row g-2 align-items-end mb-4">
+                <div class="col-auto">
+                    <label class="form-label mb-0">Change status</label>
+                    <select name="newStatus" class="form-select" asp-items="Html.GetEnumSelectList<TicketStatus>()"></select>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-outline-primary">Update status</button>
+                </div>
+            </form>
+
+            <form asp-action="Resolve" asp-route-id="@ticket.Id" method="post" class="mb-4">
+                <label class="form-label">Resolve this ticket</label>
+                <textarea name="resolutionNotes" class="form-control mb-2" rows="3"
+                          placeholder="What fixed it?">@ticket.Resolution?.ResolutionNotes</textarea>
+                <button type="submit" class="btn btn-success">Resolve</button>
+            </form>
+
+            <form asp-action="Archive" asp-route-id="@ticket.Id" method="post"
+                  onsubmit="return confirm('Archive this ticket? It is hidden, not deleted.');">
+                <button type="submit" class="btn btn-outline-danger">Archive (soft delete)</button>
+                <span class="text-muted ms-2">Sets IsArchived = true. The row stays in the database.</span>
+            </form>
+        </div>
+    </div>
+}
+else if (User.Identity?.IsAuthenticated == true)
+{
+    <p class="text-muted"><em>Changing status, resolving and archiving are Agent-only actions.</em></p>
+}
+
+<h2 class="h5">Comments (@ticket.Comments.Count)</h2>
+
+@if (!ticket.Comments.Any())
+{
+    <p class="text-muted">No comments yet.</p>
+}
+else
+{
+    <ul class="list-group mb-3">
+        @foreach (var comment in ticket.Comments.OrderBy(c => c.PostedDate))
+        {
+            <li class="list-group-item">
+                <div style="white-space: pre-wrap;">@comment.Body</div>
+                <small class="text-muted">
+                    @(string.IsNullOrWhiteSpace(comment.Author) ? "unknown" : comment.Author)
+                    &middot; @comment.PostedDate.ToString("yyyy-MM-dd HH:mm") UTC
+                </small>
+            </li>
+        }
+    </ul>
+}
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <form asp-action="AddComment" asp-route-id="@ticket.Id" method="post" class="mb-4">
+        <label class="form-label" for="newCommentBody">Add a comment</label>
+        <textarea id="newCommentBody" name="newCommentBody" class="form-control mb-2" rows="3" required></textarea>
+        <button type="submit" class="btn btn-primary">Post comment</button>
+    </form>
+}
+else
+{
+    <p><a asp-controller="Account" asp-action="Login">Log in</a> to comment.</p>
+}
